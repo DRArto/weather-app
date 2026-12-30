@@ -125,6 +125,26 @@ class WeatherApp:
             "coldest_day": min(rows, key=lambda o: o.temp_c).day,
         }
 
+    def alerts(self) -> list[str]:
+        """Flag extreme observations: heat, freezing, heavy rain,
+        thunderstorms and high wind."""
+        found: list[str] = []
+        for obs in sorted(self.observations, key=lambda o: (o.day, o.city)):
+            reasons = []
+            if obs.temp_c >= 40:
+                reasons.append(f"heat {obs.temp_c:.1f}°C")
+            if obs.temp_c <= 0:
+                reasons.append(f"freezing {obs.temp_c:.1f}°C")
+            if obs.precipitation_mm >= 50:
+                reasons.append(f"heavy rain {obs.precipitation_mm:.1f} mm")
+            if obs.condition == "thunderstorm":
+                reasons.append("thunderstorm")
+            if obs.wind_kmh >= 60:
+                reasons.append(f"high wind {obs.wind_kmh:.0f} km/h")
+            for reason in reasons:
+                found.append(f"ALERT {obs.city} {obs.day}: {reason}")
+        return found
+
     def warmest_city(self) -> Observation | None:
         if not self.observations:
             return None
@@ -159,6 +179,8 @@ def demo() -> None:
                wind_kmh=18, precipitation_mm=2.4, day="2026-12-31")
     app.record("Jaipur", 29.0, condition="rain", humidity=78,
                wind_kmh=22, precipitation_mm=11.0, day="2027-01-01")
+    app.record("Delhi", 42.0, condition="clear", humidity=30,
+               wind_kmh=15, day="2026-12-30")
     app.record("Noida", 18.0, condition="fog", humidity=88,
                wind_kmh=6, day="2026-12-30")
     for city in app.cities():
@@ -169,6 +191,8 @@ def demo() -> None:
         f"{summary['max_c']:.1f}°C, avg {summary['avg_c']:.1f}°C, "
         f"{summary['total_precipitation_mm']:.1f} mm rain"
     )
+    for alert in app.alerts():
+        print(alert)
 
 
 if __name__ == "__main__":
