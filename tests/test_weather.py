@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from weather import (  # noqa: E402
+from weather import (
     Observation,
     WeatherApp,
     celsius_to_fahrenheit,
@@ -74,6 +74,21 @@ class TestWeather(unittest.TestCase):
         self.assertAlmostEqual(dew_point_c(30, 100), 30.0, places=0)
         with self.assertRaises(ValueError):
             dew_point_c(30, 0)
+
+    def test_alerts(self):
+        app = WeatherApp()
+        app.record("Delhi", 42.0, day="2026-12-30")
+        app.record("Shimla", -2.0, condition="snow", day="2026-12-30")
+        app.record("Mumbai", 28.0, condition="thunderstorm",
+                   precipitation_mm=80.0, wind_kmh=70, day="2026-12-30")
+        alerts = app.alerts()
+        self.assertEqual(len(alerts), 5)
+        self.assertTrue(any("heat" in a for a in alerts))
+        self.assertTrue(any("freezing" in a for a in alerts))
+        self.assertTrue(any("heavy rain" in a for a in alerts))
+
+    def test_no_alerts_for_mild_weather(self):
+        self.assertEqual(self.app.alerts(), [])
 
     def test_save_load_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
