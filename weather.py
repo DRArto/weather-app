@@ -155,7 +155,7 @@ class WeatherApp:
         Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path) -> "WeatherApp":
+    def load(cls, path: str | Path) -> WeatherApp:
         app = cls()
         for row in json.loads(Path(path).read_text(encoding="utf-8")):
             app.add(Observation(**row))
